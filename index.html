@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corre Caramelo 3D</title>
+<meta name="claude:search" content="Corre Caramelo 3D é um jogo educativo de corrida infinita em 3D pelos seis biomas brasileiros, com música própria em cada um. O jogador corre com um de quatro cachorros vira-latas, liberados por pontos, desvia de obstáculos em três faixas, colhe frutas e responde uma pergunta a cada 100 metros; a cada 10 perguntas muda de bioma. Acertos seguidos rendem medalhas e o total de acertos rende certificados de Ferro a Diamante, com ranking no fim da corrida. Visual de cartaz de festa; é um endless runner com quiz, como Subway Surfers.">
+<meta name="theme-color" content="#2b1608">
+<meta name="color-scheme" content="light only">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Fontes sem travar a abertura: se o servidor de fontes demorar, o jogo abre com a letra do aparelho. -->
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Lilita+One&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/app.css" onerror="window.__cssFailed=true">
+<style>
+/* Mínimo para a tela de carregamento aparecer mesmo antes (ou sem) a folha de estilo principal. */
+html,body{height:100%;margin:0}
+body{background:#f3d7a8;color:#2b1608;font-family:"Baloo 2","Trebuchet MS","Segoe UI",system-ui,sans-serif}
+#boot{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:linear-gradient(#7fc3ee,#ffe2ae 62%,#bdb04f 62%)}
+#boot [hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="boot" role="status">
+  <strong>Corre Caramelo</strong>
+  <span id="boot-msg">Carregando o jogo…</span>
+  <button id="boot-retry" type="button" class="btn btn-primary" hidden>Tentar de novo</button>
+</div>
+<script>
+/* Abertura do jogo: mostra o que está acontecendo, tenta um segundo endereço para o
+   motor 3D e nunca deixa a pessoa presa numa tela de carregamento sem explicação. */
+(function () {
+  var msg = document.getElementById("boot-msg");
+  var retry = document.getElementById("boot-retry");
+  var done = false;
+  function booting() { return !!document.getElementById("boot"); }
+  function say(text) { if (msg && booting()) msg.textContent = text; }
+  function fail(text) {
+    if (done || !booting()) return;
+    done = true;
+    say(text);
+    if (retry) retry.hidden = false;
+  }
+  if (retry) retry.onclick = function () { window.location.reload(); };
+  // Erro de programa antes de o jogo aparecer: avisa em vez de ficar carregando para sempre.
+  window.addEventListener("error", function (e) {
+    if (e && e.message) fail("O jogo encontrou um erro ao abrir. Detalhe: " + e.message);
+  });
+  window.addEventListener("offline", function () { say("Sem internet. O jogo continua carregando quando a conexão voltar."); });
+  setTimeout(function () { if (!done) say("A internet parece lenta. Ainda carregando o motor 3D…"); }, 9000);
+  // Demorou muito: oferece nova tentativa, mas não interrompe o carregamento em andamento.
+  setTimeout(function () {
+    if (done || !booting()) return;
+    say("Ainda carregando. Você pode continuar esperando ou tentar de novo.");
+    if (retry) retry.hidden = false;
+  }, 45000);
+
+  var started = false;
+  function startApp() {
+    if (started) return;
+    started = true;
+    // Se o outro endereço do motor responder depois, o arquivo não roda de novo: o Babylon.js vem em
+    // formato UMD e, havendo "define", apenas se registra nele. O jogo não usa "define" para nada.
+    try {
+      if (typeof window.define !== "function") {
+        window.define = function () {};
+        window.define.amd = {};
+      }
+    } catch (e) {}
+    if (window.__cssFailed) return fail("O visual do jogo não baixou. Confira a internet e tente de novo.");
+    say("Montando a pista…");
+    var s = document.createElement("script");
+    s.src = "assets/app.js";
+    s.onerror = function () { fail("Não foi possível baixar o jogo. Confira a internet e tente de novo."); };
+    document.body.appendChild(s);
+  }
+  // Motor 3D: tenta o primeiro endereço; se der erro OU demorar 12 s, tenta também o segundo.
+  var SOURCES = [
+    "https://cdnjs.cloudflare.com/ajax/libs/babylonjs/8.56.2/babylon.js",
+    "https://cdn.jsdelivr.net/npm/babylonjs@8.56.2/babylon.js"
+  ];
+  var tried = 0;
+  var failed = 0;
+  function tryNext() {
+    if (started || tried >= SOURCES.length) return;
+    var s = document.createElement("script");
+    s.src = SOURCES[tried++];
+    s.onload = function () { if (window.BABYLON) startApp(); else s.onerror(); };
+    s.onerror = function () {
+      failed++;
+      if (failed >= SOURCES.length) return fail("O motor 3D não carregou. Confira a internet e tente de novo.");
+      tryNext();
+      // Um endereço falhou e o outro ainda não respondeu: depois de 10 s, oferece nova tentativa.
+      setTimeout(function () {
+        if (started || done || !booting()) return;
+        say("A internet está instável. Você pode continuar esperando ou tentar de novo.");
+        if (retry) retry.hidden = false;
+      }, 10000);
+    };
+    document.head.appendChild(s);
+  }
+  tryNext();
+  setTimeout(tryNext, 12000);
+})();
+</script>
+</body>
+</html>
