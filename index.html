@@ -90,8 +90,9 @@ body{background:#f3d7a8;color:#2b1608;font-family:"Baloo 2","Trebuchet MS","Sego
     s.onerror = function () { fail("Não foi possível baixar o jogo. Confira a internet e tente de novo."); };
     document.body.appendChild(s);
   }
-  // Motor 3D: tenta o primeiro endereço; se der erro OU demorar 12 s, tenta também o segundo.
+  // Motor 3D: a cópia do próprio site; se der erro OU demorar 12 s, tenta também um endereço de fora.
   var SOURCES = [
+    "motor/8.56.2/babylon.js",
     "https://cdnjs.cloudflare.com/ajax/libs/babylonjs/8.56.2/babylon.js",
     "https://cdn.jsdelivr.net/npm/babylonjs@8.56.2/babylon.js"
   ];

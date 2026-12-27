@@ -5,10 +5,11 @@
  * conferidos por trás a cada visita: uma versão publicada chega na visita seguinte.
  * Trocar o número em CACHE joga fora todas as cópias antigas de uma vez.
  */
-const CACHE = "corre-caramelo-v38";
+const CACHE = "corre-caramelo-v40";
 /** O motor 3D fica à parte: não se perde quando a versão do jogo muda. Mesmos endereços do index.html. */
 const MOTOR = "corre-caramelo-motor-8.56.2";
 const ENGINE = [
+  new URL("motor/8.56.2/babylon.js", self.location.href).href,
   "https://cdnjs.cloudflare.com/ajax/libs/babylonjs/8.56.2/babylon.js",
   "https://cdn.jsdelivr.net/npm/babylonjs@8.56.2/babylon.js",
 ];
@@ -41,9 +42,18 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+/** O motor 3D já guardado, venha de que endereço tiver vindo: quem já jogava não baixa outro. */
+async function motorGuardado() {
+  for (const url of ENGINE) {
+    const hit = await caches.match(url).catch(() => undefined);
+    if (hit) return hit;
+  }
+  return undefined;
+}
+
 /** Guarda o motor 3D e as bandeiras, poucas por vez, para o jogo abrir e perguntar tudo sem internet. */
 async function keepForLater(files) {
-  if (!(await caches.match(ENGINE[0])) && !(await caches.match(ENGINE[1]))) {
+  if (!(await motorGuardado())) {
     for (const url of ENGINE) {
       const res = await fetch(url, { mode: "cors" }).catch(() => null);
       if (!res || !res.ok) continue;
@@ -101,6 +111,10 @@ self.addEventListener("fetch", (event) => {
     }
     return res;
   };
+  if (ENGINE.includes(req.url)) {
+    event.respondWith(motorGuardado().then((hit) => hit || fetch(req).then(save)));
+    return;
+  }
   event.respondWith(
     caches.match(req).then((hit) => {
       if (!hit) return fetch(req).then(save);
