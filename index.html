@@ -4,9 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corre Caramelo 3D</title>
-<meta name="claude:search" content="Corre Caramelo 3D é um jogo educativo de corrida infinita em 3D pelos seis biomas brasileiros, com música própria em cada um. O jogador corre com um de doze animais (cachorros vira-latas e bichos do Brasil), liberados por acertos, desvia de obstáculos em três faixas, colhe frutas e responde uma pergunta a cada 20 segundos, mais ou menos; a cada 15 perguntas muda de bioma. Acertos seguidos rendem medalhas e o total de acertos rende certificados de Ferro a Adamantium, com ranking no fim da corrida. Visual de cartaz de festa; é um endless runner com quiz, como Subway Surfers.">
+<meta name="description" content="Jogo educativo de Geografia: corra em 3D pelos seis biomas do Brasil, desvie dos obstáculos, colha frutas e responda a até 1.000 perguntas. A cada 50 acertos numa corrida, uma carta de animal.">
 <meta name="theme-color" content="#2b1608">
 <meta name="color-scheme" content="light only">
+<script>
+  /* Pedido de instalar do navegador: pode chegar antes do jogo, então fica guardado aqui (src/ui/install.ts usa). */
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__pedidoInstalar = e; });
+  /* Quem só recarrega a página pode ficar sem receber a versão nova: a página pede a conferência ao abrir. */
+  window.addEventListener("load", function () {
+    try {
+      if (window.top !== window.self || !navigator.serviceWorker.controller) return;
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r) return r.update(); }).catch(function () {});
+    } catch (e) {}
+  });
+  window.addEventListener("appinstalled", function () { window.__pedidoInstalar = null; window.__jogoInstalado = true; });
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">

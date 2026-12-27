@@ -5,7 +5,7 @@
  * conferidos por trás a cada visita: uma versão publicada chega na visita seguinte.
  * Trocar o número em CACHE joga fora todas as cópias antigas de uma vez.
  */
-const CACHE = "corre-caramelo-v22";
+const CACHE = "corre-caramelo-v38";
 /** O motor 3D fica à parte: não se perde quando a versão do jogo muda. Mesmos endereços do index.html. */
 const MOTOR = "corre-caramelo-motor-8.56.2";
 const ENGINE = [
@@ -35,7 +35,8 @@ self.addEventListener("activate", (event) => {
         }
         return keys;
       })
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== MOTOR).map((k) => caches.delete(k))))
+      // Só as cópias deste jogo: outros jogos do mesmo endereço guardam as deles.
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("corre-caramelo-") && k !== CACHE && k !== MOTOR).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -93,8 +94,6 @@ self.addEventListener("fetch", (event) => {
   }
   // Áudio pedido em pedaços (Range) vai direto à rede: a cópia guardada é a do arquivo inteiro.
   if (req.headers.has("range")) return;
-  // O vídeo de apresentação também: é grande, só baixa quando o jogador pede para ver, e não fica guardado.
-  if (url.pathname.includes("/video/")) return;
   const save = (res) => {
     if (res.ok || res.type === "opaque") {
       const copy = res.clone();
