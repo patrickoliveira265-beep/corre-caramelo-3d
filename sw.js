@@ -5,7 +5,7 @@
  * conferidos por trás a cada visita: uma versão publicada chega na visita seguinte.
  * Trocar o número em CACHE joga fora todas as cópias antigas de uma vez.
  */
-const CACHE = "corre-caramelo-v40";
+const CACHE = "corre-caramelo-v43";
 /** O motor 3D fica à parte: não se perde quando a versão do jogo muda. Mesmos endereços do index.html. */
 const MOTOR = "corre-caramelo-motor-8.56.2";
 const ENGINE = [
